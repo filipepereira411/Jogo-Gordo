@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Graça da Graça - O Jogo</title>
+    <style>
+        :root {
+            --bg-color: #18181b;
+            --card-bg: #27272a;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent: #a855f7;
+            --accent-hover: #9333ea;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid #3f3f46;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            background: #18181b;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .quote-box {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            background: #18181b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border-left: 4px solid var(--accent);
+        }
+
+        .highlight {
+            background-color: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            background-color: #3f3f46;
+            color: var(--text-main);
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-start {
+            background-color: var(--accent);
+            width: 100%;
+            font-size: 1.2rem;
+            margin-top: 15px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #3f3f46;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background-color: var(--accent);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🎭 A Graça da Graça</h1>
+    
+    <!-- Ecrã Inicial -->
+    <div id="start-screen">
+        <p style="color: var(--text-muted); line-height: 1.5;">
+            <em>"A graça é a graça que é engraçada sendo a Graça a graça da graça não graça..."</em>
+        </p>
+        <p>Descobre o sentido correto da palavra <strong>graça</strong> destacada em cada frase antes que o tempo acabe!</p>
+        <button class="btn-start" onclick="startGame()">Começar (Sem Graça... ou Com!)</button>
+    </div>
+
+    <!-- Ecrã de Jogo -->
+    <div id="game-screen" class="hidden">
+        <div class="stats">
+            <span>Pontos: <span id="score">0</span></span>
+            <span>Vidas: <span id="lives">❤️❤️❤️</span></span>
+        </div>
+
+        <div class="timer-bar">
+            <div class="timer-fill" id="timer-fill"></div>
+        </div>
+
+        <div class="quote-box" id="question-text">
+            <!-- A frase aparece aqui -->
+        </div>
+
+        <div class="options-grid" id="options-container">
+            <!-- Botões gerados por JS -->
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- Ecrã de Fim de Jogo -->
+    <div id="end-screen" class="hidden">
+        <h2>Ai da minha graça!</h2>
+        <p>O jogo terminou.</p>
+        <p style="font-size: 1.5rem;">Pontuação final: <strong id="final-score" style="color: var(--accent);">0</strong></p>
+        <button class="btn-start" onclick="startGame()">Jogar Novamente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            text: "A graça é a <span class='highlight'>graça</span> que é engraçada.",
+            correct: "Humor / Piada",
+            options: ["Humor / Piada", "Nome próprio", "Gratuito", "Favor divino"]
+        },
+        {
+            text: "Sendo a <span class='highlight'>Graça</span> a graça da graça...",
+            correct: "Nome próprio (Pessoa)",
+            options: ["Nome próprio (Pessoa)", "Anedota", "Elegância", "Sem pagar"]
+        },
+        {
+            text: "...sendo a Graça a <span class='highlight'>graça</span> da graça não graça.",
+            correct: "Charme / Encanto",
+            options: ["Charme / Encanto", "Nome próprio", "Gratuito", "Desgraça"]
+        },
+        {
+            text: "Afinal, isto não teve <span class='highlight'>graça</span> nenhuma!",
+            correct: "Humor / Piada",
+            options: ["Humor / Piada", "Nome de alguém", "Benevolência", "Gratuito"]
+        },
+        {
+            text: "Não sei; ai da minha <span class='highlight'>graça</span>!",
+            correct: "Sorte / Destino",
+            options: ["Sorte / Destino", "Anedota", "Nome próprio", "Desconto"]
+        },
+        {
+            text: "Entrámos no espetáculo da Graça de <span class='highlight'>graça</span>.",
+            correct: "Gratuito (Sem pagar)",
+            options: ["Gratuito (Sem pagar)", "Com piada", "Com elegância", "Nome próprio"]
+        },
+        {
+            text: "Grace is grace that is <span class='highlight'>funny</span> (Tradução da imagem).",
+            correct: "Engraçada",
+            options: ["Engraçada", "Graciosa", "Gratuita", "Desgraçada"]
+        },
+        {
+            text: "A bailarina dança com muita <span class='highlight'>graça</span>.",
+            correct: "Elegância / Leveza",
+            options: ["Elegância / Leveza", "Anedota", "Nome próprio", "Gratuito"]
+        }
+    ];
+
+    let score = 0;
+    let lives = 3;
+    let currentQuestion = null;
+    let timer = null;
+    let timeLeft = 100;
+    let questionPool = [];
+
+    function startGame() {
+        score = 0;
+        lives = 3;
+        questionPool = [...questions];
+        updateStats();
+        
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        document.getElementById('feedback').textContent = '';
+        
+        nextQuestion();
+    }
+
+    function updateStats() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('lives').textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+    }
+
+    function nextQuestion() {
+        clearInterval(timer);
+        if (lives <= 0) {
+            endGame();
+            return;
+        }
+
+        if (questionPool.length === 0) {
+            questionPool = [...questions];
+        }
+
+        const randomIndex = Math.floor(Math.random() * questionPool.length);
+        currentQuestion = questionPool.splice(randomIndex, 1)[0];
+
+        document.getElementById('question-text').innerHTML = currentQuestion.text;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        // Baralhar opções
+        const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(opt);
+            optionsContainer.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function startTimer() {
+        timeLeft = 100;
+        const timerFill = document.getElementById('timer-fill');
+        timerFill.style.width = '100%';
+        timerFill.style.backgroundColor = 'var(--accent)';
+
+        // Velocidade aumenta ligeiramente com a pontuação
+        const speed = Math.max(40, 80 - (score * 2));
+
+        timer = setInterval(() => {
+            timeLeft -= 1.5;
+            timerFill.style.width = timeLeft + '%';
+
+            if (timeLeft < 30) {
+                timerFill.style.backgroundColor = 'var(--danger)';
+            }
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                handleWrong("Tempo esgotado! Ai da tua graça!");
+            }
+        }, speed);
+    }
+
+    function checkAnswer(selected) {
+        clearInterval(timer);
+        const feedback = document.getElementById('feedback');
+
+        if (selected === currentQuestion.correct) {
+            score += 10;
+            feedback.style.color = 'var(--success)';
+            feedback.textContent = "Boa! Isso teve graça!";
